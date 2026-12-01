@@ -122,7 +122,7 @@ st.bar_chart(
 total_applications = len(df)
 
 total_interviews = df[
-    df["current_status"].isin(["Interview", "Final Round"])
+    df["current_status"].isin(["Interview", "Final Round", "Offer"])
 ].shape[0]
 
 interview_rate = (total_interviews/total_applications)*100
