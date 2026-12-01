@@ -1,6 +1,8 @@
 import streamlit as st
 import pandas as pd 
 from database import get_connection
+from applications import update_application_status
+from datetime import datetime, time, timezone
 
 st.set_page_config(
     page_title = "Job Application Tracker",
@@ -21,6 +23,87 @@ conn.close()
 
 st.subheader("Application Records")
 st.dataframe(df)
+
+# update status
+st.subheader("Update Application Status")
+
+status_options = [
+    "Applied",
+    "Assessment",
+    "Interview",
+    "Final Round",
+    "Offer",
+    "Rejected",
+    "Withdrawn"
+]
+
+if df.empty:
+    st.info("There are no applications available to update")
+
+else:
+    application_labels = {
+        row.application_id: (
+            f"{row.company} - {row.role} "
+            f"(Current Status: {row.current_status})"
+        )
+        for row in df.itertuples()
+    }
+
+    with st.form("status_update_form"):
+        application_id = st.selectbox(
+            "Select Application",
+            options=df["application_id"].tolist(),
+            format_func=lambda x: application_labels[x]
+        )
+
+        current_status = df.loc[
+            df["application_id"] == application_id,
+            "current_status"
+        ].iloc[0]
+
+        st.write(f"**Current Status:** {current_status}")
+
+        new_status = st.selectbox(
+            "New Status",
+            options=status_options
+        )
+
+        update_date = st.date_input(
+            "Date of Status Update",
+            value=datetime.now().date()
+        )
+
+        notes = st.text_area(
+            "Notes",
+            placeholder="Enter details about this status update..."
+        )
+
+        submitted = st.form_submit_button("Update Status")
+
+        if submitted:
+            if new_status == current_status:
+                st.warning(
+                    "This application already has that status"
+                )
+            else:
+                updated_at = datetime.combine(
+                    update_date,
+                    time.min,
+                    tzinfo=timezone.utc
+                )
+
+                update_application_status(
+                    application_id=application_id,
+                    new_status=new_status,
+                    notes=notes,
+                    updated_at=updated_at
+                )
+
+                st.success(
+                    f"Application status updated to {new_status}"
+                )
+
+                st.rerun()
 
 st.subheader("Applications by Resume Family")
 
