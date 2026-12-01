@@ -1,0 +1,22 @@
+
+# Python virtual environment
+.venv/
+venv/
+
+# Environment variables and database credentials
+.env
+.env.*
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Local application data
+Job_Application_Tracker.csv
+
+# Local database files
+*.db
+*.sqlite3
+
+# VS Code workspace settings (optional)
+.vscode/
